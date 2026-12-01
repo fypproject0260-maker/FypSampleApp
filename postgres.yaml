@@ -1,8 +1,3 @@
-# PostgreSQL for FypSampleApp (single pod, hostPath storage, postgres-exporter sidecar)
-# Apply with:  kubectl apply -f postgres.yaml
-# Requires the Secret "postgres-secret" (created separately, NOT stored in git).
-# Storage note: data lives on the worker node's disk (/var/lib/fyp-postgres).
-# It survives pod restarts, but is lost if the node is replaced -> back up with pg_dump.
 ---
 apiVersion: v1
 kind: ConfigMap
