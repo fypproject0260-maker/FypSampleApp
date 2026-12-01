@@ -152,7 +152,16 @@ deploy:
   script:
     - kubectl version --client
     - aws eks update-kubeconfig --name fyp-eks-cluster --region "$AWS_DEFAULT_REGION"
-    - kubectl set image deployment/$K8S_DEPLOYMENT $K8S_CONTAINER=$ECR_REGISTRY/$ECR_REPO:$CI_COMMIT_SHORT_SHA
+       - |
+      # The app needs these two Secrets; they are created by hand, never by the pipeline
+      if ! kubectl get secret postgres-secret app-session-secret >/dev/null 2>&1; then
+        echo "ERROR: Secret postgres-secret and/or app-session-secret is missing in the cluster."
+        exit 1
+      fi
+      # Create or update the Deployment and Service from the YAML files, using this commit's image
+      sed "s|image: .*fyp-sample-app.*|image: $ECR_REGISTRY/$ECR_REPO:$CI_COMMIT_SHORT_SHA|" deployment.yaml > "/tmp/deployment-$CI_PIPELINE_ID.yaml"
+      kubectl apply -f "/tmp/deployment-$CI_PIPELINE_ID.yaml" -f services.yaml
+      rm -f "/tmp/deployment-$CI_PIPELINE_ID.yaml"
     - kubectl rollout status deployment/$K8S_DEPLOYMENT --timeout=180s || (kubectl rollout undo deployment/$K8S_DEPLOYMENT && exit 1)
     - kubectl get pods -l app=fyp-sample-app -o wide
   after_script:
