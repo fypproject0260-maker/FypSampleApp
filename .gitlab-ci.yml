@@ -152,7 +152,7 @@ deploy:
   script:
     - kubectl version --client
     - aws eks update-kubeconfig --name fyp-eks-cluster --region "$AWS_DEFAULT_REGION"
-       - |
+    - |
       # The app needs these two Secrets; they are created by hand, never by the pipeline
       if ! kubectl get secret postgres-secret app-session-secret >/dev/null 2>&1; then
         echo "ERROR: Secret postgres-secret and/or app-session-secret is missing in the cluster."
