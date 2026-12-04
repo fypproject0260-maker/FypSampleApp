@@ -215,3 +215,5 @@ deploy:
     - rm -f "/tmp/kubeconfig-$CI_PIPELINE_ID"
   rules:
     - if: '$CI_COMMIT_BRANCH == "main"'
+      when: manual
+    
